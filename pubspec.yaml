@@ -1,7 +1,7 @@
-name: myflutter
+name: nota
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.11.3
@@ -11,8 +11,8 @@ dependencies:
     sdk: flutter
   path: ^1.9.1
   path_provider: ^2.1.5
-  sqlite3: ^3.2.0
-  sqlite3_flutter_libs: ^0.6.0+eol
+  sqflite: ^2.4.2
+  top_snackbar_flutter: ^3.3.0
 
 dev_dependencies:
   flutter_test:

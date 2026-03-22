@@ -1,7 +1,5 @@
-import 'dart:io';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../models/note.dart';
 
@@ -15,22 +13,27 @@ class NoteDatabase {
   // Get the database instance. Initialize if not ready.
   Future<Database> get database async {
     if (_db != null) return _db!;
-    _db = await _initDB('notes_database.db');
+    _db = await _initDB('notes_database_v3.db');
     return _db!;
   }
 
   // Find the right directory and create the tables
   Future<Database> _initDB(String fileName) async {
-    // 1. Get the app's document directory to store the database file safely
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, fileName));
+    // 1. Get the standard databases path for sqflite
+    final dbPath = await getDatabasesPath();
+    final path = p.join(dbPath, fileName);
 
-    // 2. Open the database using sqlite3 (synchronous!)
-    final db = sqlite3.open(file.path);
+    // 2. Open the database using sqflite
+    return await openDatabase(
+      path,
+      version: 1,
+      onCreate: _createDB,
+    );
+  }
 
-    // 3. Create the table
-    db.execute('''
-      CREATE TABLE IF NOT EXISTS notes (
+  Future<void> _createDB(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE notes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         contents TEXT NOT NULL,
@@ -39,63 +42,43 @@ class NoteDatabase {
         date_updated TEXT NOT NULL
       )
     ''');
-
-    return db;
   }
 
   /// CREATE a new note
   Future<void> addNote(Note note) async {
     final db = await instance.database;
-    
-    final stmt = db.prepare('''
-      INSERT INTO notes (title, contents, favorite, date_created, date_updated)
-      VALUES (?, ?, ?, ?, ?)
-    ''');
-
-    stmt.execute([
-      note.title,
-      note.contents,
-      note.favorite ? 1 : 0, 
-      note.dateCreated.toIso8601String(), 
-      note.dateUpdated.toIso8601String(),
-    ]);
-    
-    stmt.close();
+    await db.insert('notes', note.toMap());
   }
 
   /// READ all notes
   Future<List<Note>> getAllNotes() async {
     final db = await instance.database;
     
-    final ResultSet resultSet = db.select('SELECT * FROM notes ORDER BY date_updated DESC');
+    final result = await db.query('notes', orderBy: 'date_updated DESC');
     
-    return resultSet.map((row) => Note.fromRow(row)).toList();
+    return result.map((map) => Note.fromMap(map)).toList();
   }
 
   /// UPDATE an existing note
   Future<void> updateNote(Note note) async {
     final db = await instance.database;
     
-    final stmt = db.prepare('''
-      UPDATE notes 
-      SET title = ?, contents = ?, favorite = ?, date_updated = ?
-      WHERE id = ?
-    ''');
-
-    stmt.execute([
-      note.title,
-      note.contents,
-      note.favorite ? 1 : 0,
-      DateTime.now().toIso8601String(),
-      note.id,
-    ]);
-
-    stmt.close();
+    note.dateUpdated = DateTime.now();
+    await db.update(
+      'notes',
+      note.toMap(),
+      where: 'id = ?',
+      whereArgs: [note.id],
+    );
   }
 
   /// DELETE a note
   Future<void> deleteNote(int id) async {
     final db = await instance.database;
-    db.execute('DELETE FROM notes WHERE id = ?', [id]);
+    await db.delete(
+      'notes',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

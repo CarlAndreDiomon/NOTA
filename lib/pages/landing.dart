@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:myflutter/pages/homepage.dart';
-import 'package:myflutter/theme_helper.dart';
-
+import 'package:nota/pages/homepage.dart';
+import 'package:nota/theme_helper.dart';
 
 class Landing extends StatelessWidget {
   const Landing({super.key});
@@ -46,7 +45,7 @@ class Header extends StatelessWidget {
       child: Text(
         'Welcome',
         style: TextStyle(
-          color: isDarkMode ? Colors.grey : Colors.black,
+          color: isDarkMode ? Color(0xFF64748b) : Colors.black,
           fontSize: 36,
           fontWeight: FontWeight.bold,
         ),
@@ -72,19 +71,21 @@ class Description extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.normal,
-            color: isDarkMode ? Colors.grey : Colors.black, // default color
+            color: isDarkMode
+                ? Color(0xFF64748b)
+                : Colors.black, // default color
           ),
           children: const <TextSpan>[
             TextSpan(
               text: 'NOTA', // word you want blue
               style: TextStyle(
-                color: Colors.blue, // make this blue
+                color: Color(0xff60a5fa), // make this blue
                 fontWeight: FontWeight.bold, // optional
               ),
             ),
             TextSpan(
               text:
-                  ' your mobile notes with Voice-to-Text feature', // rest of the sentence
+                  ' your mobile notes with advance feature', // rest of the sentence
             ),
           ],
         ),
@@ -108,8 +109,8 @@ class Button extends StatelessWidget {
         );
       },
       style: ElevatedButton.styleFrom(
-        backgroundColor: isDarkMode? Colors.grey[400] : Colors.white,
-        foregroundColor: isDarkMode? Colors.blue[900] : Colors.blue,
+        backgroundColor: isDarkMode ? Color(0xff111827) : Colors.white,
+        foregroundColor: Color(0xff60a5fa),
         padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
@@ -123,11 +124,12 @@ class Footer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = context.isDarkMode;
     return Padding(
       padding: EdgeInsets.all(20),
       child: Text(
-        '© 2026 Nota', 
-        style: TextStyle(color: Colors.grey)
+        '© 2026 Nota',
+        style: TextStyle(color: isDarkMode ? Color(0xFF64748b) : Colors.grey),
       ),
     );
   }
