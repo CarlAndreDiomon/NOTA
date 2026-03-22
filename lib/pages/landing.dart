@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:myflutter/pages/homepage.dart';
+import 'package:myflutter/theme_helper.dart';
 
-bool isDeviceDark(BuildContext context) {
-  return MediaQuery.of(context).platformBrightness == Brightness.dark;
-}
 
 class Landing extends StatelessWidget {
   const Landing({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = isDeviceDark(context);
+    final isDarkMode = context.isDarkMode;
 
     return Scaffold(
       backgroundColor: isDarkMode ? Colors.black : Colors.white,
@@ -41,7 +39,7 @@ class Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = isDeviceDark(context);
+    final isDarkMode = context.isDarkMode;
 
     return Padding(
       padding: EdgeInsets.all(20),
@@ -62,7 +60,7 @@ class Description extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = isDeviceDark(context);
+    final isDarkMode = context.isDarkMode;
 
     return Container(
       width: 280,
@@ -100,11 +98,11 @@ class Button extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = isDeviceDark(context);
+    final isDarkMode = context.isDarkMode;
 
     return ElevatedButton(
       onPressed: () {
-        Navigator.push(
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const Homepage()),
         );
