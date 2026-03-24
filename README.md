@@ -9,3 +9,5 @@ A new Flutter project.
 # Day 2 
 [Pending] Initial Design for Home Page
 [Pending] Initial Design for About Page 
+
+
